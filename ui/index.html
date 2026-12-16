@@ -10,7 +10,7 @@ main { max-width: 440px; margin: 0 auto; padding: 34px 28px 40px; }
 .brand { display: flex; align-items: center; gap: 12px; }
 .brand img { width: 34px; height: 34px; }
 .brand span { font-size: 11px; letter-spacing: .2em; text-transform: uppercase; opacity: .55; }
-h1.headline { margin: 26px 0 6px; font: 400 40px/46px var(--serif); letter-spacing: -1px; min-height: 96px; }
+h1.headline { margin: 26px 0 0; font: 400 40px/46px var(--serif); letter-spacing: -1px; min-height: 96px; }
 .lede { opacity: .55; font-size: 13px; line-height: 19px; }
 section { margin-top: 30px; }
 h2 { font-size: 10.5px; letter-spacing: .18em; text-transform: uppercase; opacity: .5; font-weight: 600; margin-bottom: 12px; }
@@ -35,9 +35,10 @@ select:hover, .nudge button:hover, .quit:hover { background: rgba(255,255,255,.1
 .nudge { display: grid; grid-template-columns: repeat(3, 34px); gap: 5px; }
 .nudge button { padding: 5px 0; text-align: center; }
 .nudge .val { grid-column: 1 / -1; font-size: 11px; opacity: .55; font-variant-numeric: tabular-nums; }
-.hours { display: flex; gap: 10px; }
+.hours { gap: 10px; }
 .hours select { flex: 1; }
-.foot { margin-top: 34px; display: flex; justify-content: space-between; align-items: center; font-size: 11px; opacity: .5; }
+.hours span { opacity: .5; }
+.foot { margin-top: 34px; display: flex; justify-content: flex-end; align-items: center; font-size: 11px; }
 .quit { opacity: 1; }
 </style>
 </head>
@@ -45,27 +46,25 @@ select:hover, .nudge button:hover, .quit:hover { background: rgba(255,255,255,.1
 <main>
   <div class="brand"><img src="logo.svg" alt=""><span>Liam's Widgets</span></div>
   <h1 class="headline" id="hl"></h1>
-  <p class="lede">Widgets that sit quietly on your desktop. Arrange them here. Closing this window keeps them running in the tray.</p>
 
   <section>
     <h2>Widgets</h2>
     <div class="row">
-      <div><b>Claude Usage</b><small>5-hour and weekly usage, paced to your week</small></div>
+      <div><b>Claude Usage</b></div>
       <button class="sw" id="enabled" aria-label="Show Claude Usage" aria-pressed="true"></button>
     </div>
   </section>
 
   <section>
-    <h2>Claude Usage position</h2>
+    <h2>Position</h2>
     <div class="pos">
       <div class="pad" id="pad"></div>
       <div class="ctl">
-        <div><label for="mon">Display</label><select id="mon"></select></div>
-        <div><label>Nudge</label>
+        <div><select id="mon"></select></div>
+        <div>
           <div class="nudge">
             <span></span><button data-n="0,-8" aria-label="Up">↑</button><span></span>
             <button data-n="-8,0" aria-label="Left">←</button><button data-n="0,8" aria-label="Down">↓</button><button data-n="8,0" aria-label="Right">→</button>
-            <span class="val" id="nv"></span>
           </div>
         </div>
       </div>
@@ -73,22 +72,18 @@ select:hover, .nudge button:hover, .quit:hover { background: rgba(255,255,255,.1
   </section>
 
   <section>
-    <h2>Waking hours</h2>
-    <div class="row">
-      <div><b>Pace marker</b><small>The red marker only moves while you're awake</small></div>
-      <div class="hours"><select id="ws" aria-label="Wake up"></select><select id="we" aria-label="Go to sleep"></select></div>
-    </div>
+    <h2>Awake hours</h2>
+    <div class="row hours"><select id="ws" aria-label="Wake up"></select><span>→</span><select id="we" aria-label="Go to sleep"></select></div>
   </section>
 
   <section>
-    <h2>General</h2>
     <div class="row">
-      <div><b>Start with Windows</b><small>Opens quietly in the tray</small></div>
+      <div><b>Start with Windows</b></div>
       <button class="sw" id="auto" aria-label="Start with Windows" aria-pressed="false"></button>
     </div>
   </section>
 
-  <div class="foot"><span>Liam's Widgets 0.1</span><button class="quit" id="quit">Quit</button></div>
+  <div class="foot"><button class="quit" id="quit">Quit</button></div>
 </main>
 <div class="reveal" aria-hidden="true"></div>
 <script src="fx.js"></script>

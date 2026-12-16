@@ -9,11 +9,11 @@ use std::{
 use tauri::{
     menu::{Menu, MenuItem},
     tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent},
-    AppHandle, Emitter, LogicalSize, Manager, PhysicalPosition, WindowEvent,
+    AppHandle, Emitter, Manager, WindowEvent,
 };
 
 const WIDGET: &str = "claude-usage";
-const WIDGET_SIZE: (f64, f64) = (480.0, 380.0); // logical px, includes the transparent shadow padding
+const WIDGET_SIZE: (f64, f64) = (480.0, 330.0); // logical px, includes the transparent shadow padding
 const EDGE: f64 = 8.0; // gap between window edge and screen edge (logical px)
 
 #[derive(Serialize, Deserialize, Clone)]
@@ -32,6 +32,39 @@ struct Settings {
 impl Default for Settings {
     fn default() -> Self {
         Self { enabled: true, monitor: 0, h: "right".into(), v: "top".into(), dx: 0, dy: 0, wake_start: 7, wake_end: 23 }
+    }
+}
+
+/// Makes the widget part of the desktop itself: a child of Progman, above the wallpaper and below the icons.
+/// Show Desktop (Win+D) only hides top-level windows, so a child of the desktop layer survives it.
+#[cfg(windows)]
+mod desktop {
+    use windows_sys::Win32::{Foundation::*, Graphics::Gdi::ScreenToClient, UI::WindowsAndMessaging::*};
+
+    fn wide(s: &str) -> Vec<u16> {
+        s.encode_utf16().chain(Some(0)).collect()
+    }
+
+    // shortcut: Windows 11 24H2+ desktop layout only (WorkerW is a child of Progman); older builds need the sibling-WorkerW route.
+    pub fn embed(hwnd: isize, x: i32, y: i32, cx: i32, cy: i32) {
+        unsafe {
+            let hwnd = hwnd as HWND;
+            let progman = FindWindowW(wide("Progman").as_ptr(), std::ptr::null());
+            if progman.is_null() {
+                return;
+            }
+            let mut res = 0usize;
+            SendMessageTimeoutW(progman, 0x052C, 0xD, 1, SMTO_NORMAL, 1000, &mut res); // spawn the wallpaper WorkerW
+            let icons = FindWindowExW(progman, std::ptr::null_mut(), wide("SHELLDLL_DefView").as_ptr(), std::ptr::null());
+            if GetParent(hwnd) != progman {
+                let style = GetWindowLongPtrW(hwnd, GWL_STYLE) as u32;
+                SetWindowLongPtrW(hwnd, GWL_STYLE, ((style & !WS_POPUP) | WS_CHILD | WS_VISIBLE) as isize);
+                SetParent(hwnd, progman);
+            }
+            let mut p = POINT { x, y };
+            ScreenToClient(progman, &mut p);
+            SetWindowPos(hwnd, icons, p.x, p.y, cx, cy, SWP_NOACTIVATE | SWP_FRAMECHANGED | SWP_SHOWWINDOW);
+        }
     }
 }
 
@@ -68,14 +101,16 @@ fn apply(app: &AppHandle, s: &Settings) {
         _ => ay + ah - wh - edge,
     } + (s.dy as f64 * sf) as i32;
 
-    let _ = w.set_size(LogicalSize::new(WIDGET_SIZE.0, WIDGET_SIZE.1));
-    let _ = w.set_position(PhysicalPosition::new(x, y));
-    let _ = w.set_ignore_cursor_events(true);
-    if std::env::var_os("LW_TOP").is_some() {
-        // debug aid: lift the widget above other windows so it can be screenshotted
-        let _ = w.set_always_on_bottom(false);
-        let _ = w.set_always_on_top(true);
+    #[cfg(windows)]
+    if let Ok(h) = w.hwnd() {
+        desktop::embed(h.0 as isize, x, y, ww, wh);
     }
+    #[cfg(not(windows))]
+    {
+        let _ = w.set_size(tauri::LogicalSize::new(WIDGET_SIZE.0, WIDGET_SIZE.1));
+        let _ = w.set_position(tauri::PhysicalPosition::new(x, y));
+    }
+    let _ = w.set_ignore_cursor_events(true);
     let _ = w.show();
     let _ = app.emit("layout-changed", ());
 }

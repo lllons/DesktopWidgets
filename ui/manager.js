@@ -11,12 +11,11 @@ const toggle = (el, on) => el.setAttribute("aria-pressed", on);
 function render() {
   toggle($("enabled"), s.enabled);
   $("pad").querySelectorAll("button").forEach((b) => toggle(b, b.dataset.h === s.h && b.dataset.v === s.v));
-  $("nv").textContent = `${s.dx}, ${s.dy} px`;
   $("mon").value = s.monitor; $("ws").value = s.wake_start; $("we").value = s.wake_end;
 }
 
 (async () => {
-  const phrases = ["Your desktop, made calmer.", "Small widgets, big clarity.", "Glass for your desktop."];
+  const phrases = ["Your widgets.", "Place them anywhere."];
   let i = 0;
   const hl = Headline($("hl"), phrases[0]);
   setInterval(() => hl.set(phrases[++i % phrases.length]), 8000); // 3s sweep + 5s rest

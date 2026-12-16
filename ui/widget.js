@@ -38,7 +38,12 @@ const win = (o, len) => {
 };
 
 // ---- UI ----
-const pieHTML = (id, name) => `
+const ICON = {
+  clock: `<circle cx="8" cy="8" r="6.2"/><path d="M8 4.5V8l2.3 1.6"/>`,
+  week: `<rect x="2" y="3.2" width="12" height="10.6" rx="2.4"/><path d="M2 6.8h12M5.4 1.8v2.6M10.6 1.8v2.6"/>`,
+};
+const svg = (d) => `<svg viewBox="0 0 16 16" aria-hidden="true">${d}</svg>`;
+const pieHTML = (id, icon) => `
 <div class="pie" id="${id}">
   <div class="dial">
     <svg viewBox="0 0 140 140" aria-hidden="true">
@@ -53,10 +58,9 @@ const pieHTML = (id, name) => `
       <g class="tick"><line class="i" x1="70" y1="8" x2="70" y2="35"/><line class="c" x1="70" y1="8" x2="70" y2="35"/>
         <circle class="ki" cx="70" cy="6" r="8.5"/><circle class="kc" cx="70" cy="6" r="6"/><circle class="kh" cx="68" cy="4" r="1.8"/></g>
     </svg>
-    <div class="num"><b><span class="n">0</span><small>%</small></b><span>used</span></div>
+    <div class="num">${svg(ICON[icon])}<b><span class="n">0</span><small>%</small></b></div>
   </div>
-  <div class="name">${name}</div>
-  <div class="sub">&nbsp;</div>
+  <div class="sub">${svg('<path d="M13 8a5 5 0 1 1-1.6-3.7M13 2.6v2.8h-2.8"/>')}<span>–</span></div>
 </div>`;
 
 function setPie(id, used, paced, sub) {
@@ -66,7 +70,7 @@ function setPie(id, used, paced, sub) {
   for (const c of ["pacearc", "paceink"]) p.querySelector("." + c).style.strokeDasharray = `${k} 100`;
   p.querySelector(".tick").style.transform = `rotate(${k * 3.6}deg)`;
   tween(p.querySelector(".n"), u);
-  p.querySelector(".sub").textContent = sub;
+  p.querySelector(".sub span").textContent = sub;
 }
 
 let line;
@@ -79,8 +83,8 @@ function render() {
     return;
   }
   const sp = s.end ? pace(s.start, s.end, now) * 100 : 0, wp = w.end ? pace(w.start, w.end, now) * 100 : 0;
-  setPie("p5", s.used, sp, s.end ? `${Math.round(100 - s.used)}% left · resets ${dur(s.end - now)}` : "no active session");
-  setPie("pw", w.used, wp, w.end ? `${Math.round(100 - w.used)}% left · resets ${dur(w.end - now)}` : "–");
+  setPie("p5", s.used, sp, s.end ? dur(s.end - now) : "–");
+  setPie("pw", w.used, wp, w.end ? dur(w.end - now) : "–");
   if (!w.end) return;
   line.set(pickSentence({
     W: w.used, S: s.used, gap: w.used - wp, left: 100 - w.used,
@@ -107,23 +111,27 @@ function mock() {
 
 // Blur the exact patch of wallpaper behind the widget so the glass looks real.
 async function loadWall() {
-  const d = await invoke("wallpaper"), el = $("wall");
+  const d = await invoke("wallpaper");
   if (!d) return;
-  const img = new Image();
-  img.onload = () => {
-    const s = Math.max(d.mw / img.width, d.mh / img.height), k = 1 / d.sf;
-    const [dw, dh] = [img.width * s, img.height * s];
-    Object.assign(img.style, {
-      width: dw * k + "px", height: dh * k + "px",
-      left: ((d.mw - dw) / 2 - d.x) * k - 16 + "px", top: ((d.mh - dh) / 2 - d.y) * k - 16 + "px",
-    });
-    el.replaceChildren(img);
+  const src = "data:image/jpeg;base64," + d.data, probe = new Image();
+  probe.onload = () => {
+    const s = Math.max(d.mw / probe.width, d.mh / probe.height), k = 1 / d.sf;
+    const [dw, dh] = [probe.width * s, probe.height * s];
+    for (const [id, pad] of [["wall", 16], ["desk", 0]]) { // card backdrop (blurred) and window backdrop (sharp)
+      const img = new Image();
+      img.src = src;
+      Object.assign(img.style, {
+        width: dw * k + "px", height: dh * k + "px",
+        left: ((d.mw - dw) / 2 - d.x) * k - pad + "px", top: ((d.mh - dh) / 2 - d.y) * k - pad + "px",
+      });
+      $(id).replaceChildren(img);
+    }
   };
-  img.src = "data:image/jpeg;base64," + d.data;
+  probe.src = src;
 }
 
 async function boot() {
-  $("pies").innerHTML = pieHTML("p5", "5-hour") + pieHTML("pw", "Week");
+  $("pies").innerHTML = pieHTML("p5", "clock") + pieHTML("pw", "week");
   line = Headline($("line"), "Checking your usage…");
   if (T) {
     const reload = async () => { settings = await invoke("get_settings"); await loadWall(); render(); };
@@ -134,5 +142,6 @@ async function boot() {
   setTimeout(() => { live = true; render(); }, 1300); // arcs fill once the reveal has passed
   setInterval(refresh, 60000);
   setInterval(render, 30000);
+  if (T) setInterval(loadWall, 300000); // wallpaper may change
 }
 boot();

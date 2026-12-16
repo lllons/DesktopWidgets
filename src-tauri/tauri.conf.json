@@ -24,7 +24,7 @@
         "title": "Claude Usage",
         "url": "widget.html",
         "width": 480,
-        "height": 380,
+        "height": 330,
         "decorations": false,
         "transparent": true,
         "shadow": false,
@@ -32,7 +32,6 @@
         "maximizable": false,
         "minimizable": false,
         "skipTaskbar": true,
-        "alwaysOnBottom": true,
         "focus": false,
         "focusable": false,
         "visible": false
