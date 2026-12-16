@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Liam's Widgets</title>
+<link rel="stylesheet" href="fx.css">
+<style>
+body { background: var(--bg); overflow-y: auto; }
+main { max-width: 440px; margin: 0 auto; padding: 34px 28px 40px; }
+.brand { display: flex; align-items: center; gap: 12px; }
+.brand img { width: 34px; height: 34px; }
+.brand span { font-size: 11px; letter-spacing: .2em; text-transform: uppercase; opacity: .55; }
+h1.headline { margin: 26px 0 6px; font: 400 40px/46px var(--serif); letter-spacing: -1px; min-height: 96px; }
+.lede { opacity: .55; font-size: 13px; line-height: 19px; }
+section { margin-top: 30px; }
+h2 { font-size: 10.5px; letter-spacing: .18em; text-transform: uppercase; opacity: .5; font-weight: 600; margin-bottom: 12px; }
+.row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px; border: 1px solid rgba(255,255,255,.12); border-radius: 16px; background: rgba(255,255,255,.03); }
+.row + .row { margin-top: 8px; }
+.row b { font-weight: 600; font-size: 14px; }
+.row small { display: block; margin-top: 2px; opacity: .5; font-size: 12px; }
+.sw { position: relative; width: 44px; height: 26px; flex: none; border-radius: 13px; background: rgba(255,255,255,.18); border: 0; cursor: pointer; transition: background .25s; }
+.sw::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; transition: transform .25s cubic-bezier(.22,1,.36,1); }
+.sw[aria-pressed="true"] { background: #fff; }
+.sw[aria-pressed="true"]::after { transform: translateX(18px); background: var(--bg); }
+.pos { display: grid; grid-template-columns: 132px 1fr; gap: 22px; align-items: start; }
+.pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 8px; border: 1px solid rgba(255,255,255,.12); border-radius: 16px; background: rgba(255,255,255,.03); aspect-ratio: 16 / 10; }
+.pad button { border: 0; border-radius: 6px; background: rgba(255,255,255,.14); cursor: pointer; transition: background .2s, transform .2s; }
+.pad button:hover { background: rgba(255,255,255,.3); }
+.pad button[aria-pressed="true"] { background: #fff; transform: scale(1.06); }
+.ctl { display: grid; gap: 10px; }
+.ctl label { font-size: 11px; opacity: .55; display: block; margin-bottom: 4px; }
+select, .nudge button, .quit { font: inherit; font-size: 13px; color: #fff; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.14); border-radius: 10px; padding: 7px 10px; cursor: pointer; }
+select { width: 100%; color-scheme: dark; }
+select:hover, .nudge button:hover, .quit:hover { background: rgba(255,255,255,.16); }
+.nudge { display: grid; grid-template-columns: repeat(3, 34px); gap: 5px; }
+.nudge button { padding: 5px 0; text-align: center; }
+.nudge .val { grid-column: 1 / -1; font-size: 11px; opacity: .55; font-variant-numeric: tabular-nums; }
+.hours { display: flex; gap: 10px; }
+.hours select { flex: 1; }
+.foot { margin-top: 34px; display: flex; justify-content: space-between; align-items: center; font-size: 11px; opacity: .5; }
+.quit { opacity: 1; }
+</style>
+</head>
+<body>
+<main>
+  <div class="brand"><img src="logo.svg" alt=""><span>Liam's Widgets</span></div>
+  <h1 class="headline" id="hl"></h1>
+  <p class="lede">Widgets that sit quietly on your desktop. Arrange them here. Closing this window keeps them running in the tray.</p>
+
+  <section>
+    <h2>Widgets</h2>
+    <div class="row">
+      <div><b>Claude Usage</b><small>5-hour and weekly usage, paced to your week</small></div>
+      <button class="sw" id="enabled" aria-label="Show Claude Usage" aria-pressed="true"></button>
+    </div>
+  </section>
+
+  <section>
+    <h2>Claude Usage position</h2>
+    <div class="pos">
+      <div class="pad" id="pad"></div>
+      <div class="ctl">
+        <div><label for="mon">Display</label><select id="mon"></select></div>
+        <div><label>Nudge</label>
+          <div class="nudge">
+            <span></span><button data-n="0,-8" aria-label="Up">↑</button><span></span>
+            <button data-n="-8,0" aria-label="Left">←</button><button data-n="0,8" aria-label="Down">↓</button><button data-n="8,0" aria-label="Right">→</button>
+            <span class="val" id="nv"></span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Waking hours</h2>
+    <div class="row">
+      <div><b>Pace marker</b><small>The red marker only moves while you're awake</small></div>
+      <div class="hours"><select id="ws" aria-label="Wake up"></select><select id="we" aria-label="Go to sleep"></select></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>General</h2>
+    <div class="row">
+      <div><b>Start with Windows</b><small>Opens quietly in the tray</small></div>
+      <button class="sw" id="auto" aria-label="Start with Windows" aria-pressed="false"></button>
+    </div>
+  </section>
+
+  <div class="foot"><span>Liam's Widgets 0.1</span><button class="quit" id="quit">Quit</button></div>
+</main>
+<div class="reveal" aria-hidden="true"></div>
+<script src="fx.js"></script>
+<script src="manager.js"></script>
+</body>
+</html>
